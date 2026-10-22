@@ -546,3 +546,22 @@ ul { list-style: none; }
     50% { box-shadow: 0 0 22px rgba(255,161,0,0.6); }
   }
 }
+
+/* ===== Desempenho: não desenha o que está fora da tela até a pessoa chegar ali =====
+   O navegador só monta/pinta as seções abaixo do início quando elas se aproximam da tela.
+   Os mapas SVG animados e o resto da página deixavam de travar o carregamento (tarefas de
+   ~500 ms). contain-intrinsic-size reserva a altura aproximada para a rolagem não "pular". */
+#sobre        { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+#cobertura    { content-visibility: auto; contain-intrinsic-size: auto 780px; }
+#diferenciais { content-visibility: auto; contain-intrinsic-size: auto 1060px; }
+#servicos     { content-visibility: auto; contain-intrinsic-size: auto 920px; }
+#depoimentos  { content-visibility: auto; contain-intrinsic-size: auto 540px; }
+#contato      { content-visibility: auto; contain-intrinsic-size: auto 750px; }
+.footer       { content-visibility: auto; contain-intrinsic-size: auto 440px; }
+
+/* ===== Mapa de cobertura em duas camadas =====
+   Base estática (formas + brilho) desenhada uma vez; só a camada de cima, com as animações,
+   é redesenhada a cada quadro. Antes, o brilho (drop-shadow) das 27 formas era refeito em todo quadro. */
+.coverage__stack { position: relative; }
+.coverage__svg--base { will-change: transform; }
+.coverage__svg--live { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }

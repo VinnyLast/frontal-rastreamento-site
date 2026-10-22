@@ -45,6 +45,23 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
+  // Animações SVG só rodam enquanto o mapa está na tela (fora dela é trabalho à toa, e o mapa
+  // de cobertura só começa a animar quando a pessoa chega nele). Com movimento reduzido, ficam congeladas.
+  var semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!semMovimento && 'IntersectionObserver' in window) {
+    var svgObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var el = entry.target;
+        if (!el.pauseAnimations) return;
+        if (entry.isIntersecting) el.unpauseAnimations(); else el.pauseAnimations();
+      });
+    }, { rootMargin: '80px' });
+    ['liveMapSvg', 'coverageSvg'].forEach(function (id) {
+      var svg = document.getElementById(id);
+      if (svg) svgObserver.observe(svg);
+    });
+  }
+
   // Brilho leve que acompanha o mouse (só em dispositivos com mouse)
   var glow = document.getElementById("cursorGlow");
   if (glow && window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
