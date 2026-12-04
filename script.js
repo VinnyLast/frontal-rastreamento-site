@@ -68,6 +68,15 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // Botão voltar ao topo
+  var toTop = document.getElementById("toTop");
+  if (toTop) {
+    var onScroll = function () { toTop.classList.toggle("is-visible", window.scrollY > 700); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  }
+
   // Brilho leve que acompanha o mouse (só em dispositivos com mouse)
   var glow = document.getElementById("cursorGlow");
   if (glow && window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
