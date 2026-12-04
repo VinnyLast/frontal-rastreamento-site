@@ -20,20 +20,26 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Animação de entrada ao rolar (fade-in/slide-up)
-  var revealEls = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
+  // Entrada gradual ao rolar: grupos [data-stagger] viram itens individuais e
+  // os que aparecem juntos entram um após o outro (fade-in + slide-up)
+  document.querySelectorAll("[data-stagger]").forEach(function (group) {
+    group.classList.remove("reveal");
+    Array.prototype.forEach.call(group.children, function (child) { child.classList.add("reveal"); });
+  });
+  var revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
+      var shown = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+      shown.sort(function (x, y) { return x.compareDocumentPosition(y) & 4 ? -1 : 1; });
+      shown.forEach(function (el, i) {
+        el.style.setProperty("--reveal-delay", Math.min(i, 7) * 0.13 + "s");
+        el.classList.add("is-visible");
+        observer.unobserve(el);
       });
     }, { threshold: 0.15 });
     revealEls.forEach(function (el) { observer.observe(el); });
   } else {
-    revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+    revealEls.forEach(function (el) { el.classList.add("is-visible"); });
   }
 
   // Animações SVG: com movimento reduzido, congela num quadro com tudo visível
